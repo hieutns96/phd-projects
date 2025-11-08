@@ -131,6 +131,14 @@ def simulate_model(params_vec, t_data, G_input=None, G0=100, I0=10):
     sol = solve_ivp(pde_timevarying, [t_data[0], t_data[-1]], y0,
                     t_eval=t_data, method='RK45', rtol=1e-4, atol=1e-6)
 
+    # Check if solution was successful and has correct shape
+    if not sol.success or sol.y.shape[1] != len(t_data):
+        # If integration failed or returned wrong number of points, return NaN arrays
+        # This will cause the loss function to return a large penalty value
+        G_model = np.full(len(t_data), np.nan)
+        I_model = np.full(len(t_data), np.nan)
+        return G_model, I_model
+
     # lấy glucose và insulin tại trung tâm
     center = params.nx // 2
     G_model = sol.y[center, :]
@@ -142,19 +150,27 @@ def simulate_model(params_vec, t_data, G_input=None, G0=100, I0=10):
 # === Loss functions ===
 def loss_L1(params_vec):
     G_model, _ = simulate_model(params_vec, t_data, G_input)
+    if np.any(np.isnan(G_model)):
+        return 1e10  # Large penalty for failed simulations
     return np.sum(np.abs(G_model - G_data))
 
 def loss_L2(params_vec):
     G_model, _ = simulate_model(params_vec, t_data, G_input)
+    if np.any(np.isnan(G_model)):
+        return 1e10  # Large penalty for failed simulations
     return np.sum((G_model - G_data)**2)
 
 def loss_Huber(params_vec, delta=1.0):
     G_model, _ = simulate_model(params_vec, t_data, G_input)
+    if np.any(np.isnan(G_model)):
+        return 1e10  # Large penalty for failed simulations
     diff = np.abs(G_model - G_data)
     return np.sum(np.where(diff < delta, 0.5 * diff**2, delta * (diff - 0.5 * delta)))
 
 def loss_L2_TV(params_vec, lam=0.1, penalty_weight=1e5):
     G_model, I_model = simulate_model(params_vec, t_data, G_input)
+    if np.any(np.isnan(G_model)) or np.any(np.isnan(I_model)):
+        return 1e10  # Large penalty for failed simulations
     data_term = np.sum((G_model - G_data)**2)
     smooth_term = lam * np.sum(np.abs(np.diff(params_vec)))
 
@@ -177,6 +193,8 @@ def loss_L1_TV(params_vec, lam=0.1, penalty_weight=1e5):
     This is less sensitive to outliers compared to L2.
     """
     G_model, I_model = simulate_model(params_vec, t_data, G_input)
+    if np.any(np.isnan(G_model)) or np.any(np.isnan(I_model)):
+        return 1e10  # Large penalty for failed simulations
     # Use L1 loss (absolute difference) instead of L2 (squared difference)
     data_term = np.sum(np.abs(G_model - G_data))
     smooth_term = lam * np.sum(np.abs(np.diff(params_vec)))
@@ -197,7 +215,7 @@ def loss_L1_TV(params_vec, lam=0.1, penalty_weight=1e5):
 def estimate_parameters(loss_func, x0, method='Nelder-Mead', name='L1', bounds=None):
     print(f"\n>>> Running inverse estimation with {name} loss...")
     start_time = time.time()
-    res = minimize(loss_func, x0, method=method, options={'maxiter': 500, 'disp': True}, bounds=bounds)
+    res = minimize(loss_func, x0, method=method, options={'maxiter': 5000, 'disp': True}, bounds=bounds)
     end_time = time.time()
     elapsed_time = end_time - start_time
     
@@ -212,28 +230,27 @@ if __name__ == "__main__":
     # Note: m=150, mu_G=0.015, mu_I=0.2 are defaults in ModelParams
     x0 = [0.0013, 0.00018, 0.05, 0.05, 0.0005, 6.27, 2, 150, 0.015, 0.2]    
     
-    # Load best parameters from most recent tuning results
-    best_params_pattern = f"results/best_params_{patien_name}_*.txt"
-    best_params_files = glob.glob(best_params_pattern)
-    if best_params_files and False:
-        # Get most recent file
-        latest_file = max(best_params_files, key=os.path.getmtime)
-        print(f"Loading best parameters from: {latest_file}")
-        theta = []
-        param_names = ['d_G', 'd_I', 'v_G', 'v_I', 'c', 'a', 'n', 'm', 'mu_G', 'mu_I']
-        with open(latest_file, 'r', encoding='utf-8') as f:
-            lines = f.readlines()
-            for line in lines:
-                for name in param_names:
-                    if line.startswith(f"{name}:"):
-                        theta.append(float(line.split(':')[1].strip()))
-                        break
-        theta = np.array(theta)
+    # Load best parameters from most recent tuning results    
+    if False:
+        # Get most recent setting data
+        theta =  [3.57627533e-04, 1.53256068e-07, 4.33159423e-02, 2.70011479e-01, 9.90292465e-03, 4.84942394e+01, 4.99991373e+00, 4.99999716e+02, 1.00000000e-04, 3.23161057e-01]
         print(f"Loaded parameters: {theta}")
     else:
         print("No best_params file found. Running optimization...")
-        # Run L2+TV optimization
-        bounds = [(1e-8, None)] * len(x0)
+        # Run L2+TV optimization        
+        # suggested bounds
+        bounds = [
+            (1e-6, 5e-3),    # d_G
+            (1e-7, 2e-4),    # d_I
+            (0.005, 0.3),    # v_G
+            (0.005, 0.3),    # v_I
+            (1e-6, 1e-2),    # c
+            (0.1, 50.0),     # a
+            (0.5, 5.0),      # n
+            (10.0, 500.0),   # m
+            (1e-4, 0.1),     # mu_G
+            (0.01, 1.0)      # mu_I
+        ]
         theta = estimate_parameters(
             lambda x: loss_L2_TV(x, lam=0.1), 
             method='Nelder-Mead',
