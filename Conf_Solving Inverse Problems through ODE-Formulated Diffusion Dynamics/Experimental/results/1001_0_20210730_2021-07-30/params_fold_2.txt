@@ -1,0 +1,12 @@
+Parameters for Fold 2 (1001_0_20210730)
+Training points: 222, Testing points: 109
+
+d_G: 0.001302
+d_I: 0.000181
+v_G: 0.499431
+v_I: 0.487379
+c: 0.000521
+a: 1.000000
+m: 201.043719
+mu_G: 0.001006
+mu_I: 0.301574

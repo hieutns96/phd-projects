@@ -6,6 +6,17 @@ This project implements a glucose-insulin regulation model using Partial Differe
 
 ## Project Structure
 
+### Main Entry Points
+
+The project consists of several Python scripts that serve different purposes:
+
+- **`forward_simulation.py`**: Main script for running forward PDE simulations with known parameters
+- **`inverse_estimation.py`**: Main script for parameter estimation from CGM data (single optimization run)
+- **`inverse_estimation_training.py`**: Main script for training with validation split and multi-horizon evaluation
+- **`evaluation_metrics.py`**: Utility module for calculating performance metrics
+- **`usda_lookup.py`**: Standalone tool for looking up glucose content in foods
+- **`test_parameters.py`**: Script for testing parameter sets and quick evaluations
+
 ### Core Modules
 
 #### 1. `forward_simulation.py` - Forward Simulation (Hàm Thuận)
@@ -63,13 +74,6 @@ This project implements a glucose-insulin regulation model using Partial Differe
   - **Max Error**: Maximum Absolute Error
   - **Median AE**: Median Absolute Error
   - **Summary Statistics**: Mean and standard deviation of true/predicted values
-
-#### 6. `hyperparameter_tuning.py` - Hyperparameter Optimization
-- **Purpose**: Tune regularization parameters and model hyperparameters
-- **Features**:
-  - Grid search for optimal λ (TV regularization strength)
-  - Cross-validation for parameter selection
-  - Parallel processing for efficiency
 
 ## Model Description
 
@@ -219,6 +223,21 @@ Following international standards for glucose prediction:
 - 30min forecast: < 15 mg/dL MAE
 - 60min forecast: < 20 mg/dL MAE
 - 90min forecast: < 25 mg/dL MAE
+
+## Known Issues and Limitations
+
+### Vấn đề Hội tụ Ước tính Tham số
+**Lưu ý quan trọng**: Khi chạy Ước tính ngược (`inverse_estimation.py` hoặc `inverse_estimation_training.py`), thuật toán tối ưu hóa thường hội tụ đến các giá trị tham số tạo ra mô phỏng trong một miền giá trị. Các tham số hội tụ này thường tạo ra các dự đoán nồng độ glucose cách xa đáng kể so với các phép đo CGM thực tế quan sát được, mặc dù đạt được sự hội tụ toán học.
+
+**Triệu chứng**:
+- Thuật toán tối ưu hội tụ thành công (giá trị mất mát thấp)
+- Giá trị glucose mô phỏng ở trong phạm vi không thực tế (thường quá cao hoặc quá thấp)
+- Kiểm tra trực quan cho thấy khớp kém giữa đường cong glucose mô phỏng và thực tế
+- MAE rất cao khi chạy cross validation, thường hơn 100
+
+**Nguyên nhân tiềm ẩn**:
+- Hệ PDE có thể có vấn đề
+
 
 ## Dependencies
 

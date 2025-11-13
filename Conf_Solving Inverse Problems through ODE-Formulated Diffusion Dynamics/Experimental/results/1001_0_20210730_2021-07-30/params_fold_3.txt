@@ -1,0 +1,12 @@
+Parameters for Fold 3 (1001_0_20210730)
+Training points: 331, Testing points: 109
+
+d_G: 0.001304
+d_I: 0.000180
+v_G: 0.498757
+v_I: 0.497077
+c: 0.000519
+a: 1.000000
+m: 199.501630
+mu_G: 0.001013
+mu_I: 0.294614

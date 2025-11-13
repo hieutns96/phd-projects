@@ -1,0 +1,21 @@
+Quick Test Summary for 1001_0_20210730
+Dataset: ShanghaiDataset/Shanghai_T1DM/1001_0_20210730.xlsx
+Start glucose G0: 113.40 mg/dL
+Simulation time: 0.49s
+
+Parameters used (defaults from ModelParams):
+d_G=0.0013, d_I=0.00018, v_G=0.05, v_I=0.05, c=0.0005, a=6.27, m=150, mu_G=0.015, mu_I=0.2, n=1, nx=31
+
+Evaluation Metrics:
+MAE: 136.8685 mg/dL
+MSE: 24518.5455 (mg/dL)^2
+RMSE: 156.5840 mg/dL
+MAPE: 67.3057 %
+R²: -8.76680
+Correlation: -0.10542
+Max Error: 307.2410 mg/dL
+Median AE: 136.8768 mg/dL
+Mean True: 196.8292 mg/dL
+Mean Pred: 76.6691 mg/dL
+Std True: 50.1039 mg/dL
+Std Pred: 81.8824 mg/dL

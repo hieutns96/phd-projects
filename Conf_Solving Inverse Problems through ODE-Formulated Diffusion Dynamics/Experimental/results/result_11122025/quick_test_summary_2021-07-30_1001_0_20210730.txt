@@ -1,0 +1,10 @@
+Quick Test 24h Windows Results for 1001_0_20210730
+Completed at: 2025-11-12 02:27:01
+Window size: 1440 minutes (24 hours)
+Number of windows: 12
+Average RMSE: 80.73 ± 16.91
+Average MAE: 69.96 ± 16.53
+Best window RMSE: 44.48 (Window 11)
+Worst window RMSE: 99.09 (Window 6)
+Average optimization time: 162.7s per window
+Total training time: 1952.0s

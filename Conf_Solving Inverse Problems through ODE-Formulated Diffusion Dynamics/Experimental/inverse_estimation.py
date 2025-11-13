@@ -215,7 +215,7 @@ def loss_L1_TV(params_vec, lam=0.1, penalty_weight=1e5):
 def estimate_parameters(loss_func, x0, method='Nelder-Mead', name='L1', bounds=None):
     print(f"\n>>> Running inverse estimation with {name} loss...")
     start_time = time.time()
-    res = minimize(loss_func, x0, method=method, options={'maxiter': 5000, 'disp': True}, bounds=bounds)
+    res = minimize(loss_func, x0, method=method, options={'maxiter': 500, 'disp': True}, bounds=bounds)
     end_time = time.time()
     elapsed_time = end_time - start_time
     
@@ -232,25 +232,29 @@ if __name__ == "__main__":
     
     # Load best parameters from most recent tuning results    
     if False:
-        # Get most recent setting data
-        theta =  [3.57627533e-04, 1.53256068e-07, 4.33159423e-02, 2.70011479e-01, 9.90292465e-03, 4.84942394e+01, 4.99991373e+00, 4.99999716e+02, 1.00000000e-04, 3.23161057e-01]
+        # Get most recent setting data        
+        theta = [3.08917986e-03, 1.97618219e-04, 8.25470814e-02, 5.09128923e-02,
+ 2.35534660e-04, 4.71866509e+00, 2.61034525e+00, 2.71834874e+02,
+ 9.24857744e-04, 7.29016615e-01]
+
         print(f"Loaded parameters: {theta}")
     else:
         print("No best_params file found. Running optimization...")
         # Run L2+TV optimization        
         # suggested bounds
         bounds = [
-            (1e-6, 5e-3),    # d_G
-            (1e-7, 2e-4),    # d_I
-            (0.005, 0.3),    # v_G
-            (0.005, 0.3),    # v_I
-            (1e-6, 1e-2),    # c
-            (0.1, 50.0),     # a
-            (0.5, 5.0),      # n
-            (10.0, 500.0),   # m
-            (1e-4, 0.1),     # mu_G
-            (0.01, 1.0)      # mu_I
+            (1e-10, 2e-2),      # d_G — khuếch tán glucose: cho phép gấp 4 lần so trước, và xuống thấp hơn
+            (1e-10, 1e-3),     # d_I — khuếch tán insulin: cho phép thấp hơn và cao hơn
+            (1e-4, 1.0),       # v_G — advection glucose: cho phép tốc độ vận chuyển cao hơn
+            (1e-4, 1.0),       # v_I — advection insulin: mở rộng cả hai chiều
+            (1e-8, 0.1),       # c — hệ số tương tác glucose–insulin: gấp đôi max cũ
+            (0.001, 500.0),     # a — biên độ phản ứng insulin: tăng 2.5–3× max cũ
+            (0.001, 15.0),       # n — Hill coefficient: cho phép phi tuyến mạnh hơn
+            (0.001, 5000.0),    # m — ngưỡng điều hòa: mở gấp 10× (để không bó)
+            (1e-7, 0.5),       # mu_G — tỉ lệ thoái biến glucose: mở rộng xuống và lên gấp 5×
+            (0.001, 3.0)       # mu_I — thoái biến insulin: mở rộng 2× trên
         ]
+        
         theta = estimate_parameters(
             lambda x: loss_L2_TV(x, lam=0.1), 
             method='Nelder-Mead',

@@ -1,0 +1,12 @@
+Hyperparameter Search Results for 1001_0_20210730
+Search completed at: 2025-11-12 02:03:35
+Best Configuration:
+  Window size: 1440 minutes
+  Stride divisor: 2
+  Average RMSE: 67.52 ± 20.12
+  Average MAE: 56.78 ± 17.82
+  Number of windows: 12
+  Best single window RMSE: 32.14
+  Worst single window RMSE: 99.10
+================================================================================
+

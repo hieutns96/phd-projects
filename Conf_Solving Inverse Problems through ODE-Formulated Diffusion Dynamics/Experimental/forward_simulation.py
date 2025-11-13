@@ -24,7 +24,7 @@ class ModelParams:
         self.a = 6.27
         self.c = 0.0005
         self.n = 1
-        self.nx = 51
+        self.nx = 31
         self.dx = self.L / (self.nx - 1)
         self.x = np.linspace(0, self.L, self.nx)
         self.t_end = 200
@@ -37,22 +37,64 @@ def glucose_insulin_pde(t, y, params):
     dG_dt = np.zeros(nx)
     dI_dt = np.zeros(nx)
 
-    for i in range(1, nx-1):
+     # --- Interior points ---
+    for i in range(1, nx - 1):
+        # Glucose
         d2G_dx2 = (G[i+1] - 2*G[i] + G[i-1]) / params.dx**2
-        dG_dx = (G[i+1] - G[i-1]) / (2*params.dx)
-        dG_dt[i] = (params.d_G * d2G_dx2 - params.v_G * dG_dx + params.G_in  - params.c * I[i]*G[i] - params.mu_G * G[i])
-        
+        dG_dx = (G[i+1] - G[i-1]) / (2 * params.dx)
+        dG_dt[i] = (
+            params.d_G * d2G_dx2
+            - params.v_G * dG_dx           
+            - params.c * I[i] * G[i]
+            - params.mu_G * G[i]
+        )
+
+        # Insulin
         d2I_dx2 = (I[i+1] - 2*I[i] + I[i-1]) / params.dx**2
-        dI_dx = (I[i+1] - I[i-1]) / (2*params.dx)
-        insulin_prod = params.a * G[i]**params.n / (params.m + G[i])**params.n
-        dI_dt[i] = (params.d_I * d2I_dx2 - params.v_I * dI_dx + insulin_prod - params.mu_I * I[i])
+        dI_dx = (I[i+1] - I[i-1]) / (2 * params.dx)
+        insulin_prod = params.a * (G[i] ** params.n) / ((params.m + abs(G[i]) ) ** params.n)
+        dI_dt[i] = (
+            params.d_I * d2I_dx2
+            - params.v_I * dI_dx
+            + insulin_prod
+            - params.mu_I * I[i]
+        )
 
     # --- Neumann boundary conditions (zero flux) ---
-    dG_dt[0] = dG_dt[1]
-    dG_dt[-1] = dG_dt[-2]
-    dI_dt[0] = dI_dt[1]
-    dI_dt[-1] = dI_dt[-2]
+    d2G_dx2_0 = 2 * (G[1] - G[0]) / params.dx**2
+    dG_dt[0] = (
+        params.d_G * d2G_dx2_0
+        - params.v_G * (G[1] - G[0]) / params.dx  # one-sided gradient
+        + params.G_in                   # inflow term only here!
+        - params.c * I[0] * G[0]
+        - params.mu_G * G[0]
+    )
 
+    # Insulin boundary x=0 (zero flux)
+    d2I_dx2_0 = 2 * (I[1] - I[0]) / params.dx**2
+    dI_dt[0] = (
+        params.d_I * d2I_dx2_0
+        - params.v_I * 0.0
+        + params.a * (G[0] ** params.n) / ((params.m + abs(G[0]) + 1e-8) ** params.n)
+        - params.mu_I * I[0]
+    )
+
+    # --- Right boundary (x=L): zero flux ---
+    d2G_dx2_n = 2 * (G[-2] - G[-1]) / params.dx**2
+    dG_dt[-1] = (
+        params.d_G * d2G_dx2_n
+        - params.v_G * 0.0
+        - params.c * I[-1] * G[-1]
+        - params.mu_G * G[-1]
+    )
+
+    d2I_dx2_n = 2 * (I[-2] - I[-1]) / params.dx**2
+    dI_dt[-1] = (
+        params.d_I * d2I_dx2_n
+        - params.v_I * 0.0
+        + params.a * (G[-1] ** params.n) / ((params.m + abs(G[-1]) + 1e-8) ** params.n)
+        - params.mu_I * I[-1]
+    )
     return np.concatenate([dG_dt, dI_dt])
 
 # === STEP 3: LOAD SHANGHAI DATA ===
