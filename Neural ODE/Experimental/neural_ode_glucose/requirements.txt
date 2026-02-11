@@ -1,0 +1,23 @@
+# Neural ODE Glucose Prediction - Requirements
+# Python 3.9+
+
+# Core dependencies
+torch>=2.0.0
+numpy>=1.24.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+scikit-learn>=1.3.0
+xgboost>=2.0.0
+
+# Neural ODE solver
+torchdiffeq>=0.2.3
+
+# Excel processing
+openpyxl
+xlrd
+
+# Optional: For better visualization
+seaborn>=0.12.0
+
+# Optional: For progress bars
+tqdm>=4.65.0
