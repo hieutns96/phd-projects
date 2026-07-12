@@ -1,0 +1,30 @@
+Mô phỏng 4 trạng thái glucose–insulin:
+
+• Normal: Cả glucose và insulin trong khoảng bình thường
+• Diabetes: Glucose cao, insulin có thể thấp hoặc cao (hoặc nhạy kém)
+• Hypoglycemia: Glucose thấp do độ nhạy insulin cao
+• Hyperinsulinemia: Insulin cao, có thể dẫn đến hạ đường huyết
+
+Chi tiết tham số:
+
+Normal:
+  Mô tả       : Normal
+  a (insulin secretion strength) = 6.27
+  c (insulin sensitivity)        = 0.0005
+  G0 (initial glucose, mg/dL)    = 85
+  I0 (initial insulin)           = 14
+
+Diabetes T1DM:
+  Mô tả       : Diabetes T1DM
+  a (insulin secretion strength) = 0.1
+  c (insulin sensitivity)        = 0.0005
+  G0 (initial glucose, mg/dL)    = 130
+  I0 (initial insulin)           = 15
+
+Diabetes T2DM:
+  Mô tả       : Type 2 diabetes
+  a (insulin secretion strength) = 1.5
+  c (insulin sensitivity)        = 0.00025
+  G0 (initial glucose, mg/dL)    = 130
+  I0 (initial insulin)           = 5
+
